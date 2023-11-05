@@ -2,9 +2,9 @@ import pygame
 from bullet import Bullet
 
 class Player(pygame.sprite.Sprite):
-    def __init__(self, pos, constraints):
+    def __init__(self, image, pos, constraints):
         super().__init__()
-        self.image = pygame.image.load("ship1.png")
+        self.image = image
         self.width = self.image.get_width() // 3
         self.height = self.image.get_height() // 3
         self.image = pygame.transform.scale(self.image, (self.width, self.height))
@@ -34,9 +34,7 @@ class Player(pygame.sprite.Sprite):
             if self.rect.bottom < constraints[1]:
                 self.rect.y += self.speed
 
-    def update(self, bullets):
-        
-        keys = pygame.key.get_pressed()
+    def update(self, keys, bullets):
 
         # Fire bullets if the space key is pressed and enough time has elapsed since the last bullet was fired
         if keys[pygame.K_SPACE]:
