@@ -8,11 +8,12 @@ class GameOverScreen:
         "assets/graphics/Space Sprites/Space_1.png")
     sound = pygame.mixer.Sound("assets/audio/gameover.mp3")
 
-    def __init__(self, window, score):
+    def __init__(self, window, user_name, score):
         self.window = window
         self.background_image = pygame.transform.scale(
             self.background_image, (window.get_width(), window.get_height()))
         self.score = score
+        self.user_name = user_name
         self.sound.play()
 
     def run(self):
@@ -43,11 +44,18 @@ class GameOverScreen:
                 font_size += 1
                 font_pos = (font_pos[0], font_pos[1] - 1)
 
+            # render the username text
+            username_text = self.font.render(
+                f"Username: {self.user_name}", True, 'white')
+            username_rect = username_text.get_rect(
+                center=(self.window.get_width() // 2, self.window.get_height() // 2 + 50))
+            self.window.blit(username_text, username_rect)
+
             # render the score text
             score_text = self.font.render(
                 f"Score: {self.score}", True, 'white')
             score_rect = score_text.get_rect(
-                center=(self.window.get_width() // 2, self.window.get_height() // 2 + 50))
+                center=(self.window.get_width() // 2, self.window.get_height() // 2 + 100))
             self.window.blit(score_text, score_rect)
 
             # render the "press enter to continue" text

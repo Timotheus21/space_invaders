@@ -3,9 +3,9 @@ import random
 import pygame
 from bullet import Bullet
 from player import Player
-from enemy import Enemy
+from enemy import Enemy, Boss
 from spritesheet import spritesheet
-from random import randint
+from random import randint, choice
 
 
 class SpaceInvaders(object):
@@ -25,8 +25,13 @@ class SpaceInvaders(object):
         self.font = pygame.font.Font("assets/font/Arcade Classic.ttf", 20)
 
         # Set up the enemies
+        self.enemy_spritesheet = spritesheet("assets/graphics/enemy_sheet.png")
         self.enemies = pygame.sprite.Group()
         self.spawn_enemies(self.window.get_width())
+
+        # Extra setup
+        self.boss = pygame.sprite.GroupSingle()
+        self.boss_spawn_time = randint(400, 800)
 
         # Set up the bullets
         self.bullets = pygame.sprite.Group()
@@ -37,16 +42,9 @@ class SpaceInvaders(object):
         self.player = pygame.sprite.GroupSingle(player_sprite)
 
     def spawn_enemies(self, max_width):
-        enemmy_spritesheet = spritesheet("assets/graphics/enemy_sheet.png")
-        enemy_image_1 = enemmy_spritesheet.image_at((993, 7, 209, 232), -1)
-        enemy_image_2 = enemmy_spritesheet.image_at((1300, 7, 300, 232), -1)
-        # scale the imgae to 1/3 of its original size
-        enemy_image_1 = pygame.transform.scale(enemy_image_1, (70, 70))
-        enemy_image_2 = pygame.transform.scale(enemy_image_2, (70, 70))
-
-        enemy_width = enemy_image_1.get_width()
-        enemy_height = enemy_image_1.get_height()
+        enemy_width = 70
         enemy_spacing = 10
+        score_space = 150
         screen_width, screen_height = pygame.display.get_surface().get_size()
         # Compute the number of enemies that can fit on the screen
         max_enemies = (max_width - 2 *
@@ -59,14 +57,17 @@ class SpaceInvaders(object):
         for i in range(max_enemies):
             enemy_x = i * (enemy_width + enemy_spacing) + \
                 enemy_spacing + offset
-            enemy_y = 0
+            enemy_y = score_space
             k = random.randint(0,1)
-            if k:
-                self.enemies.add(Enemy(enemy_image_2, k+1,(enemy_x, enemy_y),
-                                   (screen_width, screen_height)))
-            else:
-                self.enemies.add(Enemy(enemy_image_1, k+1, (enemy_x, enemy_y),
-                                   (screen_width, screen_height)))
+            self.enemies.add(Enemy(self.enemy_spritesheet, (enemy_x, enemy_y),(screen_width, screen_height), k))
+
+    def boss_alien_timer(self):
+        self.boss_spawn_time -= 1
+        screen_width, screen_height = pygame.display.get_surface().get_size()
+        if self.boss_spawn_time <= 0:
+            ex = Boss(choice(['right', 'left']), screen_width, self.enemy_spritesheet)
+            self.boss.add(ex)
+            self.boss_spawn_time = randint(400,800)
 
     def display_score(self):
         score_surf = self.font.render(f"score: {self.score}", False, 'white')
@@ -93,15 +94,22 @@ class SpaceInvaders(object):
             self.player.update(keys, self.bullets)
             self.bullets.update()
             self.enemies.update()
+            self.boss.update()
+
+            self.boss_alien_timer()
             self.display_score()
 
             # check for collisions
             # check for collisions between bullets and enemies
-
             enemy_hits = pygame.sprite.groupcollide(self.enemies, self.bullets, True, True)
             if enemy_hits:
                 for enemy in enemy_hits:
                     self.score += 100 * enemy.rank
+
+            # check for collision between boss and bullets
+            boss_hits = pygame.sprite.groupcollide(self.boss, self.bullets, True, True)
+            if boss_hits:
+                self.score += 10000
 
             # spawn new enemies if most enemies are destroyed
             if len(self.enemies) < 3:
@@ -116,10 +124,11 @@ class SpaceInvaders(object):
             self.player.draw(self.window)
             self.bullets.draw(self.window)
             self.enemies.draw(self.window)
+            self.boss.draw(self.window)
+
             pygame.display.update()
 
             # Tick the clock
             self.clock.tick(60)
 
-        #self.score = 'TBD'
         return self.score

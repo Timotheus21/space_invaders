@@ -26,7 +26,7 @@ while playing:
         # run the game if username is not empty string
         spaceInvaders = SpaceInvaders(window)
         player_score = spaceInvaders.run()
-        gameOverScreen = GameOverScreen(window, player_score)
+        gameOverScreen = GameOverScreen(window, username, player_score)
         next_action = gameOverScreen.run()
         if next_action == 'quit':
             playing = False
