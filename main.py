@@ -4,7 +4,7 @@ pygame.init()
 from gameOverScreen import GameOverScreen
 from spaceInvaders import SpaceInvaders
 from startScreen import StartScreen
-from ScoreScreen import ScoreScreen
+from score import Score
 # initialize pygame
 
 
@@ -23,10 +23,6 @@ while playing:
     # run the start screen
     startscreen = StartScreen(window)
     username = startscreen.run()
-    scorescreen = ScoreScreen(window)
-
-    if highscore:
-        scorescreen.run()
 
     if username == '':
         playing = False
@@ -34,6 +30,8 @@ while playing:
         # run the game if username is not empty string
         spaceInvaders = SpaceInvaders(window)
         player_score = spaceInvaders.run()
+        new_score=Score(username,player_score)
+        new_score.save_score()
         gameOverScreen = GameOverScreen(window, username, player_score)
         next_action = gameOverScreen.run()
         if next_action == 'quit':

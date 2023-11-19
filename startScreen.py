@@ -1,6 +1,6 @@
 import pygame
 from pygame.locals import *
-
+from score import Score
 
 class StartScreen:
     FONT_SIZE = 36
@@ -43,7 +43,9 @@ class StartScreen:
             start_rect = start_text.get_rect(
                 top=self.input_box.bottom + self.FONT_SIZE // 2, centerx=self.window.get_width() // 2)
             self.window.blit(start_text, start_rect)
-
+            # show leaderboard
+            score_manager=Score()
+            score_manager.draw(self.window)
             # update the display on the next frame
             pygame.display.flip()
 

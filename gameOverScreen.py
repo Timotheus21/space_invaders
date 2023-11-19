@@ -1,5 +1,5 @@
 import pygame
-
+from score import Score
 
 class GameOverScreen:
     FONT_SIZE = 36
@@ -58,6 +58,9 @@ class GameOverScreen:
                 center=(self.window.get_width() // 2, self.window.get_height() // 2 + 100))
             self.window.blit(score_text, score_rect)
 
+            # render the score board
+            score_manager=Score()
+            score_manager.draw(self.window)
             # render the "press enter to continue" text
             continue_text = pygame.font.Font("assets/font/Arcade Classic.ttf", 20).render(
                 "Press Enter to play again", True, 'white')
