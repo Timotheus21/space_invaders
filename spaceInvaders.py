@@ -3,6 +3,7 @@ import random
 import pygame
 from bullet import Bullet
 from player import Player
+from background import Background
 from enemy import Enemy, Boss
 from spritesheet import spritesheet
 from random import randint, choice
@@ -28,6 +29,26 @@ class SpaceInvaders(object):
         # Set up the enemies
         self.enemy_spritesheet = spritesheet("assets/graphics/enemy_sheet.png")
         self.enemies = pygame.sprite.Group()
+
+        # load explosion spritesheet
+        self.explosion_spritesheet = spritesheet(
+            "assets/graphics/PC Computer - Spelunky Classic - Explosion.png")
+        # prepare array of image objects for each frame of the explosion.
+        self.explosion_array = self.explosion_spritesheet.images_at([
+            (72,  3, 110 - 72, 45 - 3),
+            (113, 3, 160 - 113, 45 - 3),
+            (164, 3, 197 - 164, 45 - 3),
+            (201, 3, 238 - 201, 45 - 3),
+            (242, 3, 283 - 242, 45 - 3),
+            (287, 3, 329 - 287, 45 - 3),
+            (333, 3, 364 - 333, 45 - 3),
+            (368, 3, 393 - 368, 45 - 3)
+        ],
+            colorkey=-1)
+        
+        self.enemy_explotion_sound = pygame.mixer.Sound("assets/audio/explode.mp3")
+
+        # spawn enemies
         self.spawn_timer = random.randrange(30, 120)
         self.spawn_enemies(self.window.get_width())
 
@@ -39,12 +60,8 @@ class SpaceInvaders(object):
         self.bullets = pygame.sprite.Group()
 
         # Set up backgrounds
-        # background 1
-        self.bg1 = pygame.image.load("assets/graphics/background/Purple/Purple_Nebula_6.png").convert()
-        self.bg1 = pygame.transform.scale(self.bg1, (self.window.get_width(), self.window.get_height()))
-        # background 2
-        self.bg2 = pygame.image.load("assets/graphics/background/Purple/Purple_Nebula_7.png").convert()
-        self.bg2 = pygame.transform.scale(self.bg2, (self.window.get_width(), self.window.get_height()))
+        self.background = Background("assets/graphics/background/Purple/Purple_Nebula_6.png",
+                                     2, self.window.get_width(), self.window.get_height())
 
         # setup the player
         player_sprite = Player(pygame.image.load("assets/graphics/ship1.png"), (self.window.get_width() // 2, self.window.get_height()),
@@ -71,16 +88,23 @@ class SpaceInvaders(object):
             enemy_x = i * (enemy_width + enemy_spacing) + \
                 enemy_spacing + offset
             enemy_y = score_space
-            k = random.randint(0,1)
-            self.enemies.add(Enemy(self.enemy_spritesheet, (enemy_x, enemy_y),(screen_width, screen_height), k))
+            k = random.randint(0, 1)
+            enemy = Enemy(
+                self.enemy_spritesheet, (enemy_x, enemy_y), (screen_width, screen_height), k)
+            enemy.set_explotion_images(self.explosion_array)
+            enemy.set_explotion_sound(self.enemy_explotion_sound)
+            self.enemies.add(enemy)
 
     def boss_alien_timer(self):
         self.boss_spawn_time -= 1
         screen_width, screen_height = pygame.display.get_surface().get_size()
         if self.boss_spawn_time <= 0:
-            ex = Boss(screen_width, self.enemy_spritesheet, (screen_width, screen_height))
+            ex = Boss(screen_width, self.enemy_spritesheet,
+                      (screen_width, screen_height))
+            ex.set_explotion_images(self.explosion_array)
+            ex.set_explotion_sound(self.enemy_explotion_sound)
             self.boss.add(ex)
-            self.boss_spawn_time = randint(400,800)
+            self.boss_spawn_time = randint(400, 800)
 
     def display_score(self):
         self.font = pygame.font.Font("assets/font/Arcade Classic.ttf", 12)
@@ -89,15 +113,13 @@ class SpaceInvaders(object):
         self.window.blit(score_surf, score_rect)
 
     def run(self):
-        back_changer = [self.bg1, self.bg2]
-        bg_index = 0
-        i = 0
         # Set up the game loop
         running = True
         while running:
 
             # clear the screen
             self.window.fill((0, 0, 0))
+            self.background.draw(self.window)
 
             # Handle events
             for event in pygame.event.get():
@@ -107,16 +129,6 @@ class SpaceInvaders(object):
             keys = pygame.key.get_pressed()
             if keys[pygame.K_ESCAPE]:
                 running = False
-
-            self.window.blit(back_changer[bg_index], (0, -i))
-            self.window.blit(back_changer[bg_index], (0, self.window.get_height()-i))
-            if i == self.window.get_height():
-                bg_index += 1
-                if bg_index >= len(back_changer):
-                    bg_index = 0
-                self.window.blit(back_changer[bg_index], (0, self.window.get_height() - i))
-                i = 0
-            i += 1
 
             self.player.update(keys, self.bullets)
             self.bullets.update()
@@ -128,15 +140,20 @@ class SpaceInvaders(object):
 
             # check for collisions
             # check for collisions between bullets and enemies
-            enemy_hits = pygame.sprite.groupcollide(self.enemies, self.bullets, True, True)
+            enemy_hits = pygame.sprite.groupcollide(
+                self.enemies, self.bullets, False, True)
             if enemy_hits:
                 for enemy in enemy_hits:
                     self.score += 100 * enemy.rank
+                    enemy.explode()
 
             # check for collision between boss and bullets
-            boss_hits = pygame.sprite.groupcollide(self.boss, self.bullets, True, True)
+            boss_hits = pygame.sprite.groupcollide(
+                self.boss, self.bullets, False, True)
             if boss_hits:
                 self.score += 10000
+                for boss in boss_hits:
+                    boss.explode()
 
             # spawn new enemies if most enemies are destroyed
             if len(self.enemies) < 2:
