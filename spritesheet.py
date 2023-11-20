@@ -21,7 +21,7 @@ class spritesheet(object):
     # Load a specific image from a specific rectangle
 
     def image_at(self, rectangle, colorkey=None):
-        "Loads image from x,y,x+offset,y+offset"
+        "Loads image from x,y,x_offset,y_offset"
         rect = pygame.Rect(rectangle)
         image = pygame.Surface(rect.size).convert()
         image.blit(self.sheet, (0, 0), rect)
