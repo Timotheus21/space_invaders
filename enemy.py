@@ -3,13 +3,14 @@ from spritesheet import spritesheet
 
 
 class Enemy(pygame.sprite.Sprite):
-    def __init__(self, enemy_spritesheet, pos, constraints, rank = 0):
+    def __init__(self, enemy_spritesheet, pos, constraints, rank=0):
         super().__init__()
         if rank == 1:
             enemy_image = enemy_spritesheet.image_at((1300, 7, 300, 232), -1)
-        if rank == 0:
+        elif rank == 0:
             enemy_image = enemy_spritesheet.image_at((992, 7, 215, 232), -1)
 
+        self.dead = False
         # scale the image to 1/3 of its original size
         self.image = pygame.transform.scale(enemy_image, (70, 70))
         self.rect = self.image.get_rect()
@@ -18,31 +19,49 @@ class Enemy(pygame.sprite.Sprite):
         self.speed_y = 0.5
         self.speed_x = 1
         self.rank = rank + 1
+        self.explotion_frame = 0
 
     def update(self):
-        self.rect.y += self.speed_y
-        if self.rect.right >= self.constraints[0] or self.rect.left <= 0:
-            self.speed_x *= -1
-        self.rect.x += self.speed_x
+        if not self.dead:
+            self.rect.y += self.speed_y
+            if self.rect.right >= self.constraints[0] or self.rect.left <= 0:
+                self.speed_x *= -1
+            self.rect.x += self.speed_x
 
-        if self.rect.top > self.constraints[1]:
-            self.kill()
+            if self.rect.top > self.constraints[1]:
+                self.kill()
+        else:
+            if self.explotion_frame < len(self.explotion_images):
+                self.image = self.explotion_images[self.explotion_frame]
+                # image should appear at the same position as the enemy and centered in the enemy
+                self.rect = self.image.get_rect(
+                    center=(self.rect.x + self.rect.width/2, self.rect.y + self.rect.height/2))
+                self.explotion_frame += 1
+            else:
+                self.kill()
 
     def get_position(self):
         return (self.rect.x, self.rect.y)
 
+    def explode(self):
+        if not self.dead:
+            self.dead = True
+            self.explotion_sound.play()
 
-class Boss(pygame.sprite.Sprite):
+    def set_explotion_images(self, images):
+        self.explotion_images = images
+
+    def set_explotion_sound(self, sound):
+        self.explotion_sound = sound
+
+
+class Boss(Enemy):
     def __init__(self, screen_width, enemy_spritesheet, constraints):
-        super().__init__()
+        super().__init__(enemy_spritesheet, (screen_width/2, 50), constraints)
         enemy_image = enemy_spritesheet.image_at((1700, 7, 330, 232), -1)
         self.image = pygame.transform.scale(enemy_image, (70, 70))
         self.constraints = constraints
         self.rect = self.image.get_rect(topleft=(screen_width/2, 50))
-        self.speed = 1
+        self.speed_y = 1
+        self.speed_x = 0
 
-    def update(self):
-        # here boss should move in the next free slot in the row
-        self.rect.y += self.speed
-        if self.rect.top > self.constraints[1]:
-            self.kill()
