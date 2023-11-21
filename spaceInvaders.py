@@ -1,7 +1,6 @@
 import random
 
 import pygame
-from bullet import Bullet
 from player import Player
 from background import Background
 from enemy import Enemy, Boss
@@ -50,7 +49,7 @@ class SpaceInvaders(object):
 
         # spawn enemies
         self.spawn_timer = random.randrange(30, 120)
-        self.spawn_enemies(self.window.get_width())
+        #self.spawn_enemies(self.window.get_width())
 
         # Extra setup
         self.boss = pygame.sprite.GroupSingle()
@@ -60,7 +59,7 @@ class SpaceInvaders(object):
         self.bullets = pygame.sprite.Group()
 
         # Set up backgrounds
-        self.background = Background("assets/graphics/background/Purple/Purple_Nebula_6.png",
+        self.background = Background("assets/graphics/background/Blue/Blue_Nebula_1.png",
                                      2, self.window.get_width(), self.window.get_height())
 
         # setup the player
@@ -68,39 +67,36 @@ class SpaceInvaders(object):
                                (self.window.get_width(), self.window.get_height()))
         self.player = pygame.sprite.GroupSingle(player_sprite)
 
-    def spawn_enemies(self, max_width):
-        # TODO spawn boss in a random free slot and move it down randomly as well
+    def spawn_enemies(self, max_width, wave_length, level):
         enemy_width = 70
-        enemy_spacing = 50
+        enemy_spacing = 20
         score_space = 180
         screen_width, screen_height = pygame.display.get_surface().get_size()
         # Compute the number of enemies that can fit on the screen
-        max_enemies = (max_width - 2 *
-                       enemy_spacing) // (enemy_width + enemy_spacing)
+        #max_enemies = (max_width - 2 *
+                       #enemy_spacing) // (enemy_width + enemy_spacing)
         # Compute the offset on the left side such that the enemies are centered
-        offset = (max_width - (max_enemies *
-                  (enemy_width + enemy_spacing) - enemy_spacing)) // 2
+        #offset = (max_width - (max_enemies *
+                  #(enemy_width + enemy_spacing) - enemy_spacing)) // 2
 
-        # Spawn the enemies
-        # Spawn random number of enemies
-        k = random.randint(3, max_enemies)
-        for i in range(k):
-            enemy_x = i * (enemy_width + enemy_spacing) + \
-                enemy_spacing + offset
-            enemy_y = score_space
-            k = random.randint(0, 1)
+        for i in range(wave_length):
+            #enemy_x = i * (enemy_width + enemy_spacing) + enemy_spacing + offset
+            enemy_x = random.randrange(0, screen_width-enemy_width)
+            #enemy_y = score_space
+            enemy_y = random.randrange(score_space, score_space+int(screen_height/4))
+            rank = random.randint(0, 1)
             enemy = Enemy(
-                self.enemy_spritesheet, (enemy_x, enemy_y), (screen_width, screen_height), k)
+                self.enemy_spritesheet, (enemy_x, enemy_y), (screen_width, screen_height), level, rank)
             enemy.set_explotion_images(self.explosion_array)
             enemy.set_explotion_sound(self.enemy_explotion_sound)
             self.enemies.add(enemy)
 
-    def boss_alien_timer(self):
+    def boss_alien_timer(self, level):
         self.boss_spawn_time -= 1
         screen_width, screen_height = pygame.display.get_surface().get_size()
         if self.boss_spawn_time <= 0:
             ex = Boss(screen_width, self.enemy_spritesheet,
-                      (screen_width, screen_height))
+                      (screen_width, screen_height), level)
             ex.set_explotion_images(self.explosion_array)
             ex.set_explotion_sound(self.enemy_explotion_sound)
             self.boss.add(ex)
@@ -112,8 +108,16 @@ class SpaceInvaders(object):
         score_rect = score_surf.get_rect(topleft=(10, 20))
         self.window.blit(score_surf, score_rect)
 
+    def display_level(self, level):
+        self.font = pygame.font.Font("assets/font/Arcade Classic.ttf", 12)
+        score_surf = self.font.render(f"level: {level}", False, 'white')
+        score_rect = score_surf.get_rect(topleft=(10, 40))
+        self.window.blit(score_surf, score_rect)
+
     def run(self):
         # Set up the game loop
+        level = 1
+        wave_length = 5
         running = True
         while running:
 
@@ -135,8 +139,10 @@ class SpaceInvaders(object):
             self.enemies.update()
             self.boss.update()
 
-            self.boss_alien_timer()
+            self.boss_alien_timer(level)
             self.display_score()
+            self.display_level(level)
+
 
             # check for collisions
             # check for collisions between bullets and enemies
@@ -144,24 +150,38 @@ class SpaceInvaders(object):
                 self.enemies, self.bullets, False, True)
             if enemy_hits:
                 for enemy in enemy_hits:
-                    self.score += 100 * enemy.rank
-                    enemy.explode()
+                    enemy.health -= 1
+                    if enemy.health <= 0:
+                        self.score += 100 * enemy.rank + 50*level
+                        enemy.explode()
 
             # check for collision between boss and bullets
             boss_hits = pygame.sprite.groupcollide(
                 self.boss, self.bullets, False, True)
             if boss_hits:
-                self.score += 10000
                 for boss in boss_hits:
-                    boss.explode()
+                    boss.health -= 1
+                    if boss.health <= 0:
+                        self.score += 5000 + 100*level
+                        boss.explode()
 
-            # spawn new enemies if most enemies are destroyed
-            if len(self.enemies) < 2:
-                self.spawn_enemies(self.window.get_width())
+            # spawn new enemies if all enemies are destroyed
+            if len(self.enemies) <= 1:
+                if self.score >= 2000*level:
+                    level += 1
+                    wave_length = 5
+                self.spawn_enemies(self.window.get_width(), wave_length, level)
+                wave_length += 3
 
             # check for collisions between player and enemies
             hits = pygame.sprite.groupcollide(
                 self.player, self.enemies, False, False)
+            if len(hits) > 0:
+                running = False
+
+            # check for collisions between player and boss
+            hits = pygame.sprite.groupcollide(
+                self.player, self.boss, False, False)
             if len(hits) > 0:
                 running = False
 

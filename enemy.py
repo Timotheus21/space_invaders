@@ -3,7 +3,7 @@ from spritesheet import spritesheet
 
 
 class Enemy(pygame.sprite.Sprite):
-    def __init__(self, enemy_spritesheet, pos, constraints, rank=0):
+    def __init__(self, enemy_spritesheet, pos, constraints, level, rank=0):
         super().__init__()
         if rank == 1:
             enemy_image = enemy_spritesheet.image_at((1300, 7, 300, 232), -1)
@@ -19,6 +19,7 @@ class Enemy(pygame.sprite.Sprite):
         self.speed_y = 0.5
         self.speed_x = 1
         self.rank = rank + 1
+        self.health = self.rank * level
         self.explotion_frame = 0
 
     def update(self):
@@ -56,12 +57,17 @@ class Enemy(pygame.sprite.Sprite):
 
 
 class Boss(Enemy):
-    def __init__(self, screen_width, enemy_spritesheet, constraints):
-        super().__init__(enemy_spritesheet, (screen_width/2, 50), constraints)
+    def __init__(self, screen_width, enemy_spritesheet, constraints, level):
+        super().__init__(enemy_spritesheet, (screen_width/2, 50), constraints, level)
         enemy_image = enemy_spritesheet.image_at((1700, 7, 330, 232), -1)
         self.image = pygame.transform.scale(enemy_image, (70, 70))
         self.constraints = constraints
         self.rect = self.image.get_rect(topleft=(screen_width/2, 50))
+        self.health = 3 * level
         self.speed_y = 1
         self.speed_x = 0
 
+    def fire_bullet(self, bullets):
+        bullet_x = self.rect.centerx
+        bullet_y = self.rect.y
+        bullets.add(Bullet((bullet_x, bullet_y)))
