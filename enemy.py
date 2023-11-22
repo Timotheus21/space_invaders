@@ -1,9 +1,10 @@
 import pygame
+from bullet import Bullet
 from spritesheet import spritesheet
 
 
 class Enemy(pygame.sprite.Sprite):
-    def __init__(self, enemy_spritesheet, pos, constraints, rank=0):
+    def __init__(self, enemy_spritesheet, pos, constraints, level, dir,rank=0):
         super().__init__()
         if rank == 1:
             enemy_image = enemy_spritesheet.image_at((1300, 7, 300, 232), -1)
@@ -12,13 +13,17 @@ class Enemy(pygame.sprite.Sprite):
 
         self.dead = False
         # scale the image to 1/3 of its original size
-        self.image = pygame.transform.scale(enemy_image, (70, 70))
+        self.image = pygame.transform.scale(enemy_image, (50, 50))
         self.rect = self.image.get_rect()
         self.rect.bottomleft = pos
         self.constraints = constraints
-        self.speed_y = 0.5
-        self.speed_x = 1
+        self.speed_y = 0.75
+        if dir == "right":
+            self.speed_x = 1
+        elif dir == "left":
+            self.speed_x = -1
         self.rank = rank + 1
+        self.health = self.rank * level
         self.explotion_frame = 0
 
     def update(self):
@@ -56,12 +61,24 @@ class Enemy(pygame.sprite.Sprite):
 
 
 class Boss(Enemy):
-    def __init__(self, screen_width, enemy_spritesheet, constraints):
-        super().__init__(enemy_spritesheet, (screen_width/2, 50), constraints)
+    def __init__(self, screen_width, enemy_spritesheet, constraints, level, dir):
+        super().__init__(enemy_spritesheet, (screen_width/2, 50), constraints, level, dir)
         enemy_image = enemy_spritesheet.image_at((1700, 7, 330, 232), -1)
         self.image = pygame.transform.scale(enemy_image, (70, 70))
         self.constraints = constraints
-        self.rect = self.image.get_rect(topleft=(screen_width/2, 50))
-        self.speed_y = 1
-        self.speed_x = 0
+        self.rect = self.image.get_rect(topleft=(screen_width/2, -10))
+        self.health = 3 * level
+        self.last_bullet_time = 0
+        self.fire_rate = 800
+
+    def fire_bullet(self, bullets):
+        bullet_x, bullet_y = self.rect.center
+        bullets.add(Bullet((bullet_x +2, bullet_y), 5))
+
+    def update(self, bullets):
+        super().update()
+        current_time = pygame.time.get_ticks()
+        if current_time - self.last_bullet_time > self.fire_rate:
+            self.fire_bullet(bullets)
+            self.last_bullet_time = current_time  # Update the time since the last bullet was fired
 

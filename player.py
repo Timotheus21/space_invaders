@@ -18,7 +18,7 @@ class Player(pygame.sprite.Sprite):
     def fire_bullet(self, bullets):
         bullet_x = self.rect.centerx 
         bullet_y = self.rect.y
-        bullets.add(Bullet((bullet_x, bullet_y)))
+        bullets.add(Bullet((bullet_x, bullet_y), -10))
 
     def move(self, keys, constraints):
         if keys[pygame.K_LEFT] or keys[pygame.K_a]:
