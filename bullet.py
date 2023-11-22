@@ -2,18 +2,18 @@ import pygame
 
 class Bullet(pygame.sprite.Sprite):
     #insure pygame is initialized before loading assets. Don't worry about quitting pygame, it will be handled in main.py
-    pygame.init()
+    #pygame.init()
     image = pygame.image.load("assets/graphics/bullet.png")
     sound = pygame.mixer.Sound("assets/audio/laser1.mp3")
 
-    def __init__(self, pos):
+    def __init__(self, pos, speed):
         super().__init__()
         self.rect = self.image.get_rect()
         self.rect.center = pos
-        self.speed = 10
+        self.speed = speed
         self.sound.play()
 
     def update(self):
-        self.rect.y -= self.speed
-        if self.rect.y < 0:
+        self.rect.y += self.speed
+        if self.rect.y <= 0:
             self.kill()

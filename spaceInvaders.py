@@ -49,11 +49,11 @@ class SpaceInvaders(object):
 
         # spawn enemies
         self.spawn_timer = random.randrange(30, 120)
-        #self.spawn_enemies(self.window.get_width())
 
         # Extra setup
         self.boss = pygame.sprite.GroupSingle()
         self.boss_spawn_time = randint(400, 800)
+        self.boss_bullets = pygame.sprite.Group()
 
         # Set up the bullets
         self.bullets = pygame.sprite.Group()
@@ -68,7 +68,7 @@ class SpaceInvaders(object):
         self.player = pygame.sprite.GroupSingle(player_sprite)
 
     def spawn_enemies(self, max_width, wave_length, level):
-        enemy_width = 70
+        enemy_width = 50
         enemy_spacing = 20
         score_space = 180
         screen_width, screen_height = pygame.display.get_surface().get_size()
@@ -82,11 +82,11 @@ class SpaceInvaders(object):
         for i in range(wave_length):
             #enemy_x = i * (enemy_width + enemy_spacing) + enemy_spacing + offset
             enemy_x = random.randrange(0, screen_width-enemy_width)
-            #enemy_y = score_space
-            enemy_y = random.randrange(score_space, score_space+int(screen_height/4))
+            #enemy_y = 0
+            enemy_y = random.randrange(-10, 30)
             rank = random.randint(0, 1)
             enemy = Enemy(
-                self.enemy_spritesheet, (enemy_x, enemy_y), (screen_width, screen_height), level, rank)
+                self.enemy_spritesheet, (enemy_x, enemy_y), (screen_width, screen_height), level, choice(['right', 'left']), rank)
             enemy.set_explotion_images(self.explosion_array)
             enemy.set_explotion_sound(self.enemy_explotion_sound)
             self.enemies.add(enemy)
@@ -96,7 +96,7 @@ class SpaceInvaders(object):
         screen_width, screen_height = pygame.display.get_surface().get_size()
         if self.boss_spawn_time <= 0:
             ex = Boss(screen_width, self.enemy_spritesheet,
-                      (screen_width, screen_height), level)
+                      (screen_width, screen_height), level, choice(['right', 'left']))
             ex.set_explotion_images(self.explosion_array)
             ex.set_explotion_sound(self.enemy_explotion_sound)
             self.boss.add(ex)
@@ -136,8 +136,9 @@ class SpaceInvaders(object):
 
             self.player.update(keys, self.bullets)
             self.bullets.update()
+            self.boss_bullets.update()
             self.enemies.update()
-            self.boss.update()
+            self.boss.update(self.boss_bullets)
 
             self.boss_alien_timer(level)
             self.display_score()
@@ -165,13 +166,20 @@ class SpaceInvaders(object):
                         self.score += 5000 + 100*level
                         boss.explode()
 
+            # check for collision between boss bullet and player
+            hits = pygame.sprite.groupcollide(
+                self.player, self.boss_bullets, False, True)
+            if len(hits) > 0:
+                running = False
+
             # spawn new enemies if all enemies are destroyed
             if len(self.enemies) <= 1:
-                if self.score >= 2000*level:
-                    level += 1
-                    wave_length = 5
                 self.spawn_enemies(self.window.get_width(), wave_length, level)
                 wave_length += 3
+
+            if self.score >= 4000 * level:
+                level += 1
+                wave_length = 5
 
             # check for collisions between player and enemies
             hits = pygame.sprite.groupcollide(
@@ -187,6 +195,7 @@ class SpaceInvaders(object):
 
             self.player.draw(self.window)
             self.bullets.draw(self.window)
+            self.boss_bullets.draw(self.window)
             self.enemies.draw(self.window)
             self.boss.draw(self.window)
 
