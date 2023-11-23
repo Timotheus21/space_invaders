@@ -12,6 +12,9 @@ This is a simple implementation of the classic Space Invaders game using Python 
 - Increasing difficulty per level
 - Scoreboard showing top 10 scores
 
+## Visuals
+![Space Invaders](/assets/graphics/space_invaders.png)
+
 ## How to Run
 
 1. Make sure you have Python installed on your system.
