@@ -6,7 +6,7 @@ This is a simple implementation of the classic Space Invaders game using Python 
 ## Features
 
 - Single-player game
-- Players can control their spaceship using the keyboard
+- Player can control their spaceship using the keyboard
 - Scoring system with points depending on enemy type
 - Waves of different alien spaceships
 - Increasing difficulty per level
@@ -44,8 +44,8 @@ This is a simple implementation of the classic Space Invaders game using Python 
 ## Code Structure
 The code is structured into several `.py` files, each with their own functions and classes responsible for a specific part of the game:
 
-- `main.py` : handles the main loop and goes through the different states of the game.
-- `spaceInvaders.py` : has the game loop and handles all the game mechanics, e.g. levels, spawning, points.
+- `main.py` : Handles the main loop and goes through the different states of the game.
+- `spaceInvaders.py` : Has the game loop and handles all the game mechanics, e.g. levels, spawning, points.
 - `player.py` : Controls the player and shoots the laser, gives the characteristics.
 - `enemy.py` : Defines all the enemies and gives them their properties like the explosion and size.
 - `bullet.py` : Creates the bullet.
