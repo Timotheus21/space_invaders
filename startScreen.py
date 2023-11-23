@@ -1,6 +1,7 @@
 import pygame
 from pygame.locals import *
 from score import Score
+from scoreScreen import ScoreScreen
 
 class StartScreen:
     FONT_SIZE = 36
@@ -43,9 +44,12 @@ class StartScreen:
             start_rect = start_text.get_rect(
                 top=self.input_box.bottom + self.FONT_SIZE // 2, centerx=self.window.get_width() // 2)
             self.window.blit(start_text, start_rect)
-            # show leaderboard
-            score_manager=Score()
-            score_manager.draw(self.window)
+
+            highscore_text = self.font.render(
+                "Press Space to see highscores", True, 'white')
+            highscore_rect = highscore_text.get_rect(
+                 center = (self.window.get_width() // 2, self.input_box.bottom + self.FONT_SIZE * 2))
+            self.window.blit(highscore_text, highscore_rect)
             # update the display on the next frame
             pygame.display.flip()
 
@@ -62,6 +66,9 @@ class StartScreen:
                     elif event.key == K_RETURN:
                         if not self.current_text == '':
                             self.done = True
+                    elif event.key == pygame.K_SPACE:  # go to scoreScreen
+                        self.scoreScreen = ScoreScreen(self.window)
+                        self.show = self.scoreScreen.run()
                     elif event.key == K_BACKSPACE:  # added elif block to handle backspace
                         self.current_text = self.current_text[:-1]
                     else:
