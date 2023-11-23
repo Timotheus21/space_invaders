@@ -64,8 +64,8 @@ The code is structured into several `.py` files, each with their own functions a
 
 ## Sounds
 Sounds used in this project are from [here.](https://opengameart.org/)\
-`laser1.mp3` is made by **dklon**.\
-`gameover.mp3` is made by [crazyduckgames.](www.crazyduckgames.de)
+`laser1.mp3` is made by [dklon](https://opengameart.org/users/dklon).\
+`gameover.mp3` is made by [crazyduckgames.](https://crazy-duck-games.itch.io/)
 
 ## Images
 The images used in this project are from [here.](https://www.spriters-resource.com/)\
