@@ -22,7 +22,7 @@ class Score(pygame.font.Font):
             
             
     def __init__(self, new_name=None, new_score=None):
-        FONT_SIZE = 20
+        FONT_SIZE = 30
         self.font = pygame.font.Font("assets/font/Arcade Classic.ttf", FONT_SIZE)
 
         if new_name==None:
@@ -91,14 +91,23 @@ class Score(pygame.font.Font):
            self.scores = self.scores
 
     def draw(self, screen):
-        padding_y = 0
+        title_text = self.font.render("Highscores", 1, ('white'))
+        title_rect = title_text.get_rect(
+            center=(screen.get_width() // 2, 100))
+        screen.blit(title_text, title_rect)
+
+        padding_y = 150
         max_scores = 10
         nbr_scores = 1
         for score in self.scores:
             if nbr_scores <= max_scores:
-                screen.blit(self.font.render(str(nbr_scores)+". " +str(score["name"]) +": " + str(score["score"]), 1, (255,255,255)), (10,20 + padding_y))
-                padding_y += 25
+                score_text = self.font.render(str(nbr_scores)+". " +str(score["name"]) +": " + str(score["score"]), 1, ('white'))
+                score_rect = score_text.get_rect(
+                    center=(screen.get_width() // 2, padding_y))
+                screen.blit(score_text, score_rect)
+                padding_y += 35
                 nbr_scores += 1
+
 def score_sorter_helper(json):
     try:
         return int(json['score'])

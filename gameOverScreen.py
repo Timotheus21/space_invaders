@@ -27,6 +27,8 @@ class GameOverScreen:
                 elif event.type == pygame.KEYDOWN:
                     if event.key == pygame.K_RETURN:
                         return "restart"
+                    elif event.key == pygame.K_SPACE:
+                        return "highscore"
                     elif event.key == pygame.K_ESCAPE:
                         return "quit"
 
@@ -58,9 +60,6 @@ class GameOverScreen:
                 center=(self.window.get_width() // 2, self.window.get_height() // 2 + 100))
             self.window.blit(score_text, score_rect)
 
-            # render the score board
-            score_manager=Score()
-            score_manager.draw(self.window)
             # render the "press enter to continue" text
             continue_text = pygame.font.Font("assets/font/Arcade Classic.ttf", 20).render(
                 "Press Enter to play again", True, 'white')
@@ -68,11 +67,18 @@ class GameOverScreen:
                 center=(self.window.get_width() // 2, self.window.get_height() // 2 + 200))
             self.window.blit(continue_text, continue_rect)
 
+            # render the "press space to see highscores" text
+            highscore_text = pygame.font.Font("assets/font/Arcade Classic.ttf", 20).render(
+                "Press Space to see highscores", True, 'white')
+            highscore_rect = highscore_text.get_rect(
+                center=(self.window.get_width() // 2, self.window.get_height() // 2 + 250))
+            self.window.blit(highscore_text, highscore_rect)
+
             # render the "press esc to exit" text
             exit_text = pygame.font.Font("assets/font/Arcade Classic.ttf", 20).render(
                 "Press Esc to Exit", True, 'white')
             exit_rect = exit_text.get_rect(
-                center=(self.window.get_width() // 2, self.window.get_height() // 2 + 250))
+                center=(self.window.get_width() // 2, self.window.get_height() // 2 + 300))
             self.window.blit(exit_text, exit_rect)
 
             pygame.time.Clock().tick(60)
