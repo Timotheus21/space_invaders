@@ -203,8 +203,10 @@ class SpaceInvaders(object):
                         if e.dead:
                             continue
                         if(not self.take_life()):
+                            # stop the game if player is out of lives
                             running=False
-                        else:                            
+                        else:
+                            # enemy explodes when hitting player. player score increases
                             self.score += 100 * e.rank + 50*level
                             e.explode()                                  
 
