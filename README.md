@@ -72,4 +72,5 @@ Sounds used in this project are from [here.](https://opengameart.org/)\
 
 ## Images
 The images used in this project are from [here.](https://www.spriters-resource.com/)\
-`PC Computer - Spelunky Classic - Explosion.png` is made by [SpelunkyClassic](https://www.spriters-resource.com/pc_computer/spelunkyclassic/sheet/172126/)
+`PC Computer - Spelunky Classic - Explosion.png` is made by [SpelunkyClassic](https://www.spriters-resource.com/pc_computer/spelunkyclassic/sheet/172126/)\
+Heart Image from [here.](https://opengameart.org/content/heart-pixel-art/)\

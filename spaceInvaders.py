@@ -6,7 +6,7 @@ from background import Background
 from enemy import Enemy, Boss
 from spritesheet import spritesheet
 from random import randint, choice
-
+from life import Life
 
 class SpaceInvaders(object):
     # Set up the game window
@@ -67,6 +67,12 @@ class SpaceInvaders(object):
                                (self.window.get_width(), self.window.get_height()))
         self.player = pygame.sprite.GroupSingle(player_sprite)
 
+        # Set up lives
+        self.lives=pygame.sprite.Group()
+        self.add_life()
+        self.add_life()
+        self.add_life()
+        
     def spawn_enemies(self, max_width, wave_length, level):
         enemy_width = 50
         enemy_spacing = 20
@@ -105,13 +111,13 @@ class SpaceInvaders(object):
     def display_score(self):
         self.font = pygame.font.Font("assets/font/Arcade Classic.ttf", 12)
         score_surf = self.font.render(f"score: {self.score}", False, 'white')
-        score_rect = score_surf.get_rect(topleft=(10, 20))
+        score_rect = score_surf.get_rect(topleft=(10, 40))
         self.window.blit(score_surf, score_rect)
 
     def display_level(self, level):
         self.font = pygame.font.Font("assets/font/Arcade Classic.ttf", 12)
         score_surf = self.font.render(f"level: {level}", False, 'white')
-        score_rect = score_surf.get_rect(topleft=(10, 40))
+        score_rect = score_surf.get_rect(topleft=(10, 60))
         self.window.blit(score_surf, score_rect)
 
     def run(self):
@@ -168,9 +174,12 @@ class SpaceInvaders(object):
 
             # check for collision between boss bullet and player
             hits = pygame.sprite.groupcollide(
-                self.player, self.boss_bullets, False, True)
-            if len(hits) > 0:
-                running = False
+                self.player, self.boss_bullets, False, True) 
+            num_hits=len(hits)
+            if num_hits > 0:
+                for index in range(num_hits):
+                    if(not self.take_life()):
+                        running=False
 
             # spawn new enemies if all enemies are destroyed
             if len(self.enemies) <= 1:
@@ -179,20 +188,34 @@ class SpaceInvaders(object):
 
             if self.score >= 4000 * level:
                 level += 1
+                if level%5==0:
+                    self.add_life()
                 wave_length = 5
 
             # check for collisions between player and enemies
             hits = pygame.sprite.groupcollide(
                 self.player, self.enemies, False, False)
-            if len(hits) > 0:
-                running = False
+            num_hits=len(hits)
+            if num_hits > 0:
+                for p,enms in hits.items():
+                    for e in enms:
+                        #enemy is still in the list after explode() and so the logic happens twice
+                        if e.dead:
+                            continue
+                        if(not self.take_life()):
+                            # stop the game if player is out of lives
+                            running=False
+                        else:
+                            # enemy explodes when hitting player. player score increases
+                            self.score += 100 * e.rank + 50*level
+                            e.explode()                                  
 
             # check for collisions between player and boss
             hits = pygame.sprite.groupcollide(
                 self.player, self.boss, False, False)
             if len(hits) > 0:
                 running = False
-
+            self.lives.draw(self.window)
             self.player.draw(self.window)
             self.bullets.draw(self.window)
             self.boss_bullets.draw(self.window)
@@ -205,3 +228,16 @@ class SpaceInvaders(object):
             self.clock.tick(60)
 
         return self.score
+    def add_life(self):
+        num=self.lives.__len__()
+        if num>2:
+            return
+        life_object=Life((15+num*20,20))
+        self.lives.add(life_object)
+        
+    def take_life(self):
+        num=self.lives.__len__()
+        if num==1:
+            return False
+        self.lives.sprites().pop().kill()
+        return True
