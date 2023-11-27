@@ -2,6 +2,7 @@ import random
 
 import pygame
 from player import Player
+from bullet import Bullet
 from background import Background
 from enemy import Enemy, Boss
 from spritesheet import spritesheet
@@ -45,7 +46,9 @@ class SpaceInvaders(object):
         ],
             colorkey=-1)
         
-        self.enemy_explotion_sound = pygame.mixer.Sound("assets/audio/explode.mp3")
+        self.enemy_explosion_sound = pygame.mixer.Sound("assets/audio/explode.mp3")
+        self.small_explosion_sound = pygame.mixer.Sound("assets/audio/explode_small.mp3")
+        self.hit_sound = pygame.mixer.Sound("assets/audio/hit.mp3")
 
         # spawn enemies
         self.spawn_timer = random.randrange(30, 120)
@@ -93,8 +96,8 @@ class SpaceInvaders(object):
             rank = random.randint(0, 1)
             enemy = Enemy(
                 self.enemy_spritesheet, (enemy_x, enemy_y), (screen_width, screen_height), level, choice(['right', 'left']), rank)
-            enemy.set_explotion_images(self.explosion_array)
-            enemy.set_explotion_sound(self.enemy_explotion_sound)
+            enemy.set_explosion_images(self.explosion_array)
+            enemy.set_explosion_sound(self.enemy_explosion_sound)
             self.enemies.add(enemy)
 
     def boss_alien_timer(self, level):
@@ -103,8 +106,8 @@ class SpaceInvaders(object):
         if self.boss_spawn_time <= 0:
             ex = Boss(screen_width, self.enemy_spritesheet,
                       (screen_width, screen_height), level, choice(['right', 'left']))
-            ex.set_explotion_images(self.explosion_array)
-            ex.set_explotion_sound(self.enemy_explotion_sound)
+            ex.set_explosion_images(self.explosion_array)
+            ex.set_explosion_sound(self.enemy_explosion_sound)
             self.boss.add(ex)
             self.boss_spawn_time = randint(400, 800)
 
@@ -161,6 +164,8 @@ class SpaceInvaders(object):
                     if enemy.health <= 0:
                         self.score += 100 * enemy.rank + 50*level
                         enemy.explode()
+                    else:
+                        self.small_explosion_sound.play()
 
             # check for collision between boss and bullets
             boss_hits = pygame.sprite.groupcollide(
@@ -171,6 +176,8 @@ class SpaceInvaders(object):
                     if boss.health <= 0:
                         self.score += 5000 + 100*level
                         boss.explode()
+                    else:
+                        self.small_explosion_sound.play()
 
             # check for collision between boss bullet and player
             hits = pygame.sprite.groupcollide(
@@ -239,5 +246,6 @@ class SpaceInvaders(object):
         num=self.lives.__len__()
         if num==1:
             return False
+        self.hit_sound.play()
         self.lives.sprites().pop().kill()
         return True

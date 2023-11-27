@@ -24,7 +24,7 @@ class Enemy(pygame.sprite.Sprite):
             self.speed_x = -1
         self.rank = rank + 1
         self.health = self.rank * level
-        self.explotion_frame = 0
+        self.explosion_frame = 0
 
     def update(self):
         if not self.dead:
@@ -36,12 +36,12 @@ class Enemy(pygame.sprite.Sprite):
             if self.rect.top > self.constraints[1]:
                 self.kill()
         else:
-            if self.explotion_frame < len(self.explotion_images):
-                self.image = self.explotion_images[self.explotion_frame]
+            if self.explosion_frame < len(self.explosion_images):
+                self.image = self.explosion_images[self.explosion_frame]
                 # image should appear at the same position as the enemy and centered in the enemy
                 self.rect = self.image.get_rect(
                     center=(self.rect.x + self.rect.width/2, self.rect.y + self.rect.height/2))
-                self.explotion_frame += 1
+                self.explosion_frame += 1
             else:
                 self.kill()
 
@@ -51,13 +51,13 @@ class Enemy(pygame.sprite.Sprite):
     def explode(self):
         if not self.dead:
             self.dead = True
-            self.explotion_sound.play()
+            self.explosion_sound.play()
 
-    def set_explotion_images(self, images):
-        self.explotion_images = images
+    def set_explosion_images(self, images):
+        self.explosion_images = images
 
-    def set_explotion_sound(self, sound):
-        self.explotion_sound = sound
+    def set_explosion_sound(self, sound):
+        self.explosion_sound = sound
 
 
 class Boss(Enemy):
@@ -69,11 +69,11 @@ class Boss(Enemy):
         self.rect = self.image.get_rect(topleft=(screen_width/2, -10))
         self.health = 3 * level
         self.last_bullet_time = 0
-        self.fire_rate = 800
+        self.fire_rate = 1500
 
     def fire_bullet(self, bullets):
         bullet_x, bullet_y = self.rect.center
-        bullets.add(Bullet((bullet_x +2, bullet_y), 5))
+        bullets.add(Bullet((bullet_x +2, bullet_y), 4, 180))
 
     def update(self, bullets):
         super().update()
