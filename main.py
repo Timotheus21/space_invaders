@@ -18,7 +18,6 @@ window = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
 pygame.display.set_caption("Space Invaders")
 
 playing = True
-highscore = False
 
 while playing:
     # run the start screen
