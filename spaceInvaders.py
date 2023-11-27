@@ -49,6 +49,7 @@ class SpaceInvaders(object):
         self.enemy_explosion_sound = pygame.mixer.Sound("assets/audio/explode.mp3")
         self.small_explosion_sound = pygame.mixer.Sound("assets/audio/explode_small.mp3")
         self.hit_sound = pygame.mixer.Sound("assets/audio/hit.mp3")
+        self.add_life_sound = pygame.mixer.Sound("assets/audio/add_life.mp3")
 
         # spawn enemies
         self.spawn_timer = random.randrange(30, 120)
@@ -78,20 +79,10 @@ class SpaceInvaders(object):
         
     def spawn_enemies(self, max_width, wave_length, level):
         enemy_width = 50
-        enemy_spacing = 20
-        score_space = 180
         screen_width, screen_height = pygame.display.get_surface().get_size()
-        # Compute the number of enemies that can fit on the screen
-        #max_enemies = (max_width - 2 *
-                       #enemy_spacing) // (enemy_width + enemy_spacing)
-        # Compute the offset on the left side such that the enemies are centered
-        #offset = (max_width - (max_enemies *
-                  #(enemy_width + enemy_spacing) - enemy_spacing)) // 2
 
         for i in range(wave_length):
-            #enemy_x = i * (enemy_width + enemy_spacing) + enemy_spacing + offset
             enemy_x = random.randrange(0, screen_width-enemy_width)
-            #enemy_y = 0
             enemy_y = random.randrange(-10, 30)
             rank = random.randint(0, 1)
             enemy = Enemy(
@@ -196,6 +187,7 @@ class SpaceInvaders(object):
             if self.score >= 4000 * level:
                 level += 1
                 if level%5==0:
+                    self.add_life_sound.play()
                     self.add_life()
                 wave_length = 5
 
