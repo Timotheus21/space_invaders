@@ -7,6 +7,7 @@ This is a simple implementation of the classic Space Invaders game using Python 
 
 - Single-player game
 - Player can control their spaceship using the keyboard
+- Player loses and gains lifes
 - Scoring system with points depending on enemy type
 - Waves of different alien spaceships
 - Increasing difficulty per level
@@ -37,7 +38,9 @@ This is a simple implementation of the classic Space Invaders game using Python 
 
 - The player starts at the bottom of the screen and can move on its own
 - Players must avoid the enemies and their lasers
-- If the player gets hit it's gameover
+- If the player gets hit he loses one life out of three
+- Every 5 levels the player gains one life
+- If the player loses all three lifes it's game over
 - Player must destroy enemies to gain points
 - After every 4000 Points the level is increased by one
 - All enemies have more health per level but also give more points
@@ -52,6 +55,7 @@ The code is structured into several `.py` files, each with their own functions a
 - `player.py` : Controls the player and shoots the laser, gives the characteristics.
 - `enemy.py` : Defines all the enemies and gives them their properties like the explosion and size.
 - `bullet.py` : Creates the bullet.
+- `life.py` : Places the heart on top of the score.
 - `background.py` : Gives the scrolling background effect.
 - `spritesheet.py` : Handles the spritesheets. Copied and then edited from [here.](https://www.pygame.org/wiki/Spritesheet)
 - `score.py` : Loading, saving, sorting and drawing the scores. Copied and then edited from [here.](https://github.com/simon1573/Roadrunner/blob/master/leaderboard.py)

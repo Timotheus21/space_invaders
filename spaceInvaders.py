@@ -187,6 +187,7 @@ class SpaceInvaders(object):
             if self.score >= 4000 * level:
                 level += 1
                 if level%5==0:
+                    self.add_life_sound.play()
                     self.add_life()
                 wave_length = 5
 
@@ -230,7 +231,6 @@ class SpaceInvaders(object):
         num=self.lives.__len__()
         if num>2:
             return
-        self.add_life_sound.play()
         life_object=Life((15+num*20,20))
         self.lives.add(life_object)
         
